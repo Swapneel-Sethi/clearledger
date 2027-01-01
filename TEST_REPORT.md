@@ -24,7 +24,14 @@ Date: 1 Jan 2027
 ## Build (`npm run build`)
 Next.js 16.5.3 production build successful. Static `/`, dynamic `/api/agent` and `/api/data`.
 
-## End-to-end browser runs (real Gemini 2.5 Flash)
+## Model provider chain (verified 1 Jan 2027)
+- **Primary:** xKiro gateway (`https://api.xkiro.com/v1/chat/completions`), model `qwen/qwen3.8-max:free`, tool calling through the OpenAI-compatible API.
+- **Backup:** Gemini 2.5 Flash. The agent moves to it automatically when xKiro fails (tested with a stubbed xKiro 503 and a mocked Gemini reply: `provider: gemini`, `source: model`, `grounded: true`).
+- **Last resort:** deterministic memo from tool results.
+- **xKiro real runs:** prepay ₹1.5L → AT RISK, lowest cash -₹8,337, ₹1,50,000 interest saved figure from tool, grounded, trace 2 tools. ₹6L bike → AT RISK, lowest cash -₹4,58,337, grounded, trace 2 tools.
+- **Simulator type fix:** the tool now normalizes wording like "debt prepayment" to the engine value `prepay_debt`. Before this, the model could send a label the engine did not match.
+
+## End-to-end browser runs (earlier pass with real Gemini 2.5 Flash)
 - **Prepay ₹1.5L card debt:** verdict AT RISK, headline "Prepaying ₹1,50,000 drains your cash buffer below safe limits.", footer "✓ Figures verified", tool trace rendered, simulator minimum cash -₹8,337 and ending cash ₹1,58,456.
 - **₹6L bike purchase:** verdict AT RISK, headline "A ₹6,00,000 bike purchase exceeds total liquid cash of ₹1,26,500.", footer "✓ Figures verified", tool trace rendered.
 - **Reset demo:** ledger restores to the seeded state, and the simulator recomputes 12 months.

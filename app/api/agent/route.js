@@ -10,7 +10,7 @@ export async function POST(request) {
     const result = await runAgent({ question: body.question, history: body.history || [], state });
     return Response.json(result);
   } catch (err) {
-    const status = /GEMINI_API_KEY/.test(err.message) ? 500 : 502;
+    const status = /_API_KEY/.test(err.message) ? 500 : 502;
     return Response.json({ error: err.message || "Agent failed" }, { status });
   }
 }

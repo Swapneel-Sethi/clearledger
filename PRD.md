@@ -13,7 +13,7 @@ A single-page decision workspace where an agentic CFO calls eight deterministic 
 Mercury design system from opendesignmd.com: night nav, hero and footer, light canvas with lavender and white cards, indigo primary action pills, dark audit band for the tool trace and simulator, and Inter as the template's open font substitute. Responsive from 320 px to desktop.
 
 ### Agent architecture
-- Model: Gemini 2.5 Flash via server-side REST (`/api/agent`). API key never reaches the browser.
+- Model: xKiro OpenAI-compatible gateway (`https://api.xkiro.com/v1/chat/completions`, default model `qwen/qwen3.8-max:free`) via server-side `/api/agent`. Gemini 2.5 Flash is the automatic backup provider if xKiro fails. Keys never reach the browser.
 - Tool loop (up to 7 rounds) over 8 deterministic tools: `get_financial_snapshot`, `analyze_spending`, `get_recurring`, `budget_check`, `goal_impact`, `guardrail_check`, `monthly_summary`, `simulate_decision`.
 - Verifier: every `₹` figure in the output must appear in a tool response or tool argument. One repair round on failure; deterministic grounded memo as hard fallback.
 - Memory: last 6 conversation turns passed to the model; decisions rendered as a session history stack.
