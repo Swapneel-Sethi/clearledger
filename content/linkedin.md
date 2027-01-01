@@ -14,7 +14,7 @@ Seeded profile: ₹1.51L/mo income, ₹1.26L cash, ₹1.82L credit card debt at 
 Three guardrails fire immediately:
 - Emergency fund covers 1.73 months, target 3
 - Card interest alone is ₹5,460/month
-- Savings rate is 9.8%
+- Savings rate is 10%
 
 So when someone asks "can I buy a ₹6L bike?", a dashboard shows charts. An agent should say NO, show the exact cash dip, and tell you what to fix first.
 
@@ -32,7 +32,7 @@ Day 2 of building ClearLedger for @Product Space Agentic AI Hackathon '27.
 
 The hardest part wasn't the LLM. It was stopping it from making up numbers.
 
-ClearLedger runs a tool-calling loop on Gemini 2.5 Flash:
+ClearLedger runs a tool-calling loop on Gemini 2.5 Flash with 8 bounded tools, including:
 1. get_financial_snapshot
 2. guardrail_check
 3. analyze_spending
@@ -40,11 +40,11 @@ ClearLedger runs a tool-calling loop on Gemini 2.5 Flash:
 
 Then a verifier checks every ₹ figure in the memo against actual tool output. If a number isn't grounded, the draft is rejected and rewritten — or replaced with a deterministic memo built straight from tool results.
 
-Example: asked whether to prepay ₹1.5L of 36% APR card debt, the first draft suggested an invented ₹1.2L prepay. Verifier caught it. Final answer: don't dump the lump sum, it drives cash to -₹14,153; pause part of the SIP and attack the debt monthly instead.
+Example: asked whether to prepay ₹1.5L of 36% APR card debt, the first draft suggested an invented ₹1.2L prepay. Verifier caught it. Final answer: don't dump the lump sum, it drops cash to -₹8,337, below one month of essentials. Protect the buffer and attack the debt monthly instead.
 
 Agentic != longer prompts. Agentic = bounded tools + verifiable arithmetic + a refusal to guess.
 
-Screenshot attached: the 3-step tool trace behind one decision.
+Screenshot attached: the full tool trace behind one decision.
 
 Would you trust an AI money recommendation that can't show its working?
 
@@ -68,7 +68,7 @@ What it does in under 3 minutes:
 Biggest lesson: the verifier mattered more than the model. Grounding every ₹ number to a tool result is the difference between a demo that impresses and a product you could actually trust.
 
 Demo video: [paste Drive link]
-Live app: [paste deployed link]
+Live app: https://clearledger.swapneelsethi.xyz
 
 If you had an agent like this looking over your finances tonight, what's the first question you'd ask it?
 
