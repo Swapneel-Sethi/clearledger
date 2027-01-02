@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import LedHeadline from "./led-headline";
 
 const SAMPLE_QUESTIONS = [
   "Where did I spend the most this month?",
@@ -190,7 +191,7 @@ export default function Home() {
         <div className="container hero-grid">
           <div className="hero-copy">
             <span className="eyebrow eyebrow-dark">Problem Statement 2 · Decision Support</span>
-            <h1>From scattered statements to one clear everyday decision.</h1>
+            <LedHeadline />
             <p className="hero-lead">Upload transactions, track recurring obligations and budgets, then ask natural-language questions grounded in your ledger.</p>
             <div className="hero-actions">
               <button className="btn-primary" onClick={() => run(SAMPLE_QUESTIONS[0])} disabled={loading}>Ask first question</button>
