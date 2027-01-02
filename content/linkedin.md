@@ -71,11 +71,19 @@ Biggest lesson: the verifier mattered more than the model. Grounding every ₹ n
 Demo video: [paste Drive link]
 Live app: https://clearledger.swapneelsethi.xyz
 
+Screenshot posted in the comments: the live app with a real verdict and the full tool trace.
+
 If you had an agent like this looking over your finances tonight, what's the first question you'd ask it?
 
 @Product Space #AgenticAI #PersonalFinance #ProductManagement #BuildInPublic
 
 ---
+
+## Publish notes (Day 3)
+- Body: paste the Day 3 text as written; replace only the demo video link placeholder with the Drive link (sharing ON).
+- Tag syntax for the post tool: `@[Product Space](urn:li:organization:82095176)` in place of the plain `@Product Space`.
+- Post as `urn:li:person:FjN-03LRcJ`, then add the app screenshot as an image comment, same as Day 1 and Day 2.
+- Save the proof screenshot with the Day 1 and Day 2 shots.
 
 ## Engagement checklist
 - Post at a time your network is active (evening IST).
