@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-/* Dot-matrix LED headline: type-on, hold, erase, loop.
-   Look follows the reference clip: green phosphor on near-black, chunky 5x7
-   matrix glyphs, scanline stripes, ghost grid, glow, block cursor. */
+/* Dot-matrix LED headline: hold, erase, blank, type-on, loop.
+   Look and pacing follow the reference clip (ascii_type_on.mp4): green
+   phosphor on near-black, chunky 5x7 matrix glyphs, scanline stripes, ghost
+   grid, glow, steady cells, glyph-sized blinking block cursor. */
 
 const GLYPHS = {
   A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
@@ -43,19 +44,20 @@ const NARROW_LINES = ["FROM", "SCATTERED", "STATEMENTS", "TO ONE", "CLEAR", "EVE
 const GW = 5; // glyph cells wide
 const GH = 7; // glyph cells tall
 const PITCH = 6; // cells per char: 5 glyph + 1 gap
-const CELL_RATIO = 1.2; // cell height / width
+const CELL_RATIO = 1.35; // cell height / width (sampled from the reference clip)
 const LINE_GAP = 2; // extra cells between lines
 
 // Sampled from the reference clip.
 const GREEN = [92, 216, 128];
 const GHOST = "rgb(11, 31, 18)";
+const GREEN_CSS = `rgb(${GREEN[0]},${GREEN[1]},${GREEN[2]})`;
 
-function rand(a, b, c) {
-  let n = (a * 374761393 + b * 668265263 + c * 2246822519) | 0;
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  n ^= n >>> 16;
-  return ((n >>> 0) % 1000) / 1000;
-}
+// Timeline sampled frame by frame from the reference clip (30 fps, 8 s).
+const HOLD_DUR = 2.0; // full text, cursor blinks after the last character
+const ERASE_STEP = 0.056; // seconds per character, cursor eats each slot
+const BLANK_DUR = 1.0; // empty screen, cursor blinks at the start
+const TYPE_STEP = 0.115; // seconds per character, cursor always on
+const BLINK_STEP = 0.5; // cursor half period
 
 export default function LedHeadline() {
   const wrapRef = useRef(null);
@@ -107,29 +109,30 @@ export default function LedHeadline() {
       if (!g) return;
       const { w, h, pad, cw, ch, lineH, gap, lines, total } = g;
 
-      // Timeline in seconds. Full -> hold -> erase -> blank -> type -> full.
-      const typeDur = total * 0.07;
-      const holdDur = 2.0;
-      const eraseDur = total * 0.028;
-      const gapDur = 0.8;
-      const loop = holdDur + eraseDur + gapDur + typeDur;
+      // Timeline in seconds: hold -> erase (cursor eats each slot) -> blank ->
+      // type-on (cursor stays on) -> hold.
+      const typeDur = total * TYPE_STEP;
+      const eraseDur = total * ERASE_STEP;
+      const loop = HOLD_DUR + eraseDur + BLANK_DUR + typeDur;
       const t = (now - t0) / 1000;
       const tt = reduce.matches ? 0 : t % loop;
 
-      const blinkOn = Math.floor(t / 0.55) % 2 === 0;
+      const blinkOn = Math.floor(t / BLINK_STEP) % 2 === 0;
       let count, cursorOn;
-      if (tt < holdDur) {
+      if (tt < HOLD_DUR) {
         count = total;
         cursorOn = blinkOn;
-      } else if (tt < holdDur + eraseDur) {
-        const p = (tt - holdDur) / eraseDur;
-        count = Math.max(0, Math.floor(total * (1 - p)));
+      } else if (tt < HOLD_DUR + eraseDur) {
+        // The cursor covers the last remaining character, then moves back one
+        // slot per step, like the reference clip.
+        const p = (tt - HOLD_DUR) / eraseDur;
+        count = Math.max(0, total - 1 - Math.floor(p * total));
         cursorOn = true;
-      } else if (tt < holdDur + eraseDur + gapDur) {
+      } else if (tt < HOLD_DUR + eraseDur + BLANK_DUR) {
         count = 0;
         cursorOn = blinkOn;
       } else {
-        const p = (tt - holdDur - eraseDur - gapDur) / typeDur;
+        const p = (tt - HOLD_DUR - eraseDur - BLANK_DUR) / typeDur;
         count = Math.min(total, Math.floor(p * total));
         cursorOn = true;
       }
@@ -153,8 +156,8 @@ export default function LedHeadline() {
         }
       }
 
-      // Lit cells for the characters typed so far, with cell-level flicker.
-      const tick = Math.floor(t * 12);
+      // Lit cells for the characters typed so far. Cells stay steady, like the
+      // reference clip; only the cursor blinks.
       let k = 0;
       for (let li = 0; li < lines.length; li++) {
         const line = lines[li];
@@ -163,20 +166,19 @@ export default function LedHeadline() {
           if (k >= count) break;
           const rows = GLYPHS[line[ci]] || GLYPHS[" "];
           const x0 = pad + ci * PITCH * cw;
+          lctx.fillStyle = GREEN_CSS;
           for (let r = 0; r < GH; r++) {
             const row = rows[r];
             for (let c = 0; c < GW; c++) {
               if (row[c] !== "#") continue;
-              const n = rand(li * 200 + ci, r * GW + c, tick);
-              const f = n < 0.1 ? 0.5 : n < 0.2 ? 0.78 : 1;
-              lctx.fillStyle = `rgb(${Math.round(GREEN[0] * f)},${Math.round(GREEN[1] * f)},${Math.round(GREEN[2] * f)})`;
               lctx.fillRect(x0 + c * cw, y0 + r * ch, cw + 0.6, ch + 0.6);
             }
           }
         }
       }
 
-      // Block cursor at the next character slot.
+      // Block cursor at the next character slot: one glyph cell block wide and
+      // tall, like the reference clip.
       if (cursorOn) {
         let left = count;
         let li = 0;
@@ -193,14 +195,14 @@ export default function LedHeadline() {
         }
         const y0 = pad + li * (lineH + gap);
         const x0 = pad + col * PITCH * cw;
-        lctx.fillStyle = `rgb(${GREEN[0]},${GREEN[1]},${GREEN[2]})`;
-        lctx.fillRect(x0, y0, cw * 1.6, lineH);
+        lctx.fillStyle = GREEN_CSS;
+        lctx.fillRect(x0, y0, cw * GW + 0.6, lineH + 0.6);
       }
 
       // Scanline stripes cut out of the lit layer.
       lctx.globalCompositeOperation = "destination-out";
       lctx.fillStyle = "rgba(0, 0, 0, 0.42)";
-      const period = Math.max(2.2, 2.6);
+      const period = Math.max(1.4, ch * 0.285); // scanline spacing from the clip
       for (let y = 0; y < h; y += period) lctx.fillRect(0, y, w, 1);
       lctx.globalCompositeOperation = "source-over";
 
@@ -215,7 +217,7 @@ export default function LedHeadline() {
 
     function frame(now) {
       raf = requestAnimationFrame(frame);
-      if (!onScreen || now - lastPaint < 55) return;
+      if (!onScreen || now - lastPaint < 33) return;
       lastPaint = now;
       paint(now);
     }
