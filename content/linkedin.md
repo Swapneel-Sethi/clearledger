@@ -18,7 +18,8 @@ Three guardrails fire immediately:
 
 So when someone asks "can I buy a ₹6L bike?", a dashboard shows charts. An agent should say NO, show the exact cash dip, and tell you what to fix first.
 
-Day 1: ledger + deterministic simulator + guardrails are live. Building the agent loop next.
+Day 1: the app is live. Ledger, deterministic simulator, guardrails and the tool-calling agent loop all work today.
+Live app: https://clearledger.swapneelsethi.xyz
 
 What's the money decision you keep postponing because you don't trust the numbers?
 
@@ -32,7 +33,7 @@ Day 2 of building ClearLedger for @Product Space Agentic AI Hackathon '27.
 
 The hardest part wasn't the LLM. It was stopping it from making up numbers.
 
-ClearLedger runs a tool-calling loop on Gemini 2.5 Flash with 8 bounded tools, including:
+ClearLedger runs a tool-calling loop on a primary model (xKiro, Qwen 3.8 Max), with Gemini 2.5 Flash as backup if xKiro fails. If both fail, a deterministic memo is built from tool results. The loop has 8 bounded tools, including:
 1. get_financial_snapshot
 2. guardrail_check
 3. analyze_spending
@@ -44,7 +45,7 @@ Example: asked whether to prepay ₹1.5L of 36% APR card debt, the first draft s
 
 Agentic != longer prompts. Agentic = bounded tools + verifiable arithmetic + a refusal to guess.
 
-Screenshot attached: the full tool trace behind one decision.
+Screenshot posted in the comments: the full tool trace behind one decision.
 
 Would you trust an AI money recommendation that can't show its working?
 
