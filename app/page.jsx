@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import LedHeadline from "./led-headline";
+import LogoAnim from "./logo-anim";
 
 const SAMPLE_QUESTIONS = [
   "Where did I spend the most this month?",
@@ -168,12 +169,7 @@ export default function Home() {
       <header className="nav">
         <div className="nav-inner">
           <a className="wordmark" href="#top" aria-label="ClearLedger home">
-            <span className="wordmark-mark" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9cb4e8" strokeWidth="2.4" strokeLinecap="round">
-                <path d="M4 6h9M4 12h16M4 18h12M17 5l3 3-3 3" />
-              </svg>
-            </span>
-            ClearLedger
+            <LogoAnim />
           </a>
           <nav className="nav-links" aria-label="Sections">
             <a className="nav-pill" href="#workspace">Workspace</a>
@@ -515,13 +511,8 @@ export default function Home() {
       <footer className="footer">
         <div className="container footer-grid">
           <div>
-            <a className="wordmark" href="#top">
-              <span className="wordmark-mark" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9cb4e8" strokeWidth="2.4" strokeLinecap="round">
-                  <path d="M4 6h9M4 12h16M4 18h12M17 5l3 3-3 3" />
-                </svg>
-              </span>
-              ClearLedger
+            <a className="wordmark" href="#top" aria-label="ClearLedger home">
+              <LogoAnim />
             </a>
             <p className="body-sm footer-blurb">Personal CFO decision-support agent. Built for Product Space Agentic AI Hackathon '27, Problem Statement 2 — FinPilot.</p>
           </div>

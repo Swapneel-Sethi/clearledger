@@ -94,11 +94,7 @@ img, svg { display: block; }
   display: inline-flex; align-items: center; gap: 10px;
   font-size: 22px; font-weight: 480; letter-spacing: 0.01em; color: var(--on-dark); text-decoration: none;
 }
-.wordmark-mark {
-  width: 28px; height: 28px; border-radius: var(--r-full);
-  display: grid; place-items: center;
-  background: rgba(156, 180, 232, 0.2);
-}
+.logo-anim { display: block; }
 .nav-links { display: flex; align-items: center; gap: 4px; }
 .nav-pill {
   display: inline-flex; align-items: center; height: 40px; padding: 0 20px;
